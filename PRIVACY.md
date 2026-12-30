@@ -6,7 +6,7 @@
 
 Plume AI is a browser extension that helps you check grammar, rewrite text, and translate content using AI. This privacy policy explains how the extension handles your data.
 
-The extension works by connecting to AI providers you configure yourself (Gemini, Claude, OpenAI, Mistral, or Ollama). You provide your own API keys. All configuration and preferences are stored locally on your device. We do not operate any server that receives, stores, or processes your data.
+The extension works by connecting to AI providers you configure yourself (Gemini, Claude, OpenAI, Mistral, Ollama, or a custom OpenAI-compatible server). You provide your own API keys. All configuration and preferences are stored locally on your device. We do not operate any server that receives, stores, or processes your data.
 
 ## Data We Don't Collect
 
@@ -24,7 +24,7 @@ The extension is entirely self-contained. It runs on your device and communicate
 
 All data is stored locally on your device using `chrome.storage.local`:
 
-- Your API keys for each provider (Gemini, Claude, OpenAI, Mistral, Ollama)
+- Your API keys for each provider (Gemini, Claude, OpenAI, Mistral, Ollama, custom server)
 - Your preference settings (which providers are enabled, model selections, disabled domains)
 - Your interface language preference
 - Keyboard shortcut preferences
@@ -38,7 +38,7 @@ When you use the extension to check grammar, rewrite, or translate text:
 1. The text is sent directly from the extension to the AI provider you configured
 2. We do **not proxy, relay, log, or store** these requests
 3. You have a direct connection from your device to the provider's API
-4. The provider (Gemini, Claude, OpenAI, Mistral, or Ollama) is responsible for handling that request according to their own privacy policy
+4. The provider (Gemini, Claude, OpenAI, Mistral, Ollama, or a custom OpenAI-compatible server) is responsible for handling that request according to their own privacy policy
 
 Your API key is stored locally and used only to authenticate your requests to the provider.
 
@@ -75,6 +75,7 @@ The text you send to AI providers is subject to their privacy policies:
 - **Claude** (Anthropic) — [anthropic.com/privacy](https://anthropic.com/privacy)
 - **ChatGPT** (OpenAI) — [openai.com/privacy](https://openai.com/privacy)
 - **Mistral** (Mistral AI) — [mistral.ai/privacy](https://mistral.ai/privacy)
+- **OpenAI-compatible** — The configured host receives your requests and its optional key. Check its privacy policy before using it.
 - **Ollama** — If self-hosted, your own terms apply
 
 Please review the privacy policy of whichever provider you choose before using the extension.

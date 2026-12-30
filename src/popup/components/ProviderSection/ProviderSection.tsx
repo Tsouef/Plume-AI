@@ -1,3 +1,4 @@
+import { allowEndpoint } from '../../../shared/compatible'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import styles from './ProviderSection.module.css'
@@ -42,6 +43,7 @@ export function ProviderSection({
 }: ProviderSectionProps) {
   const { t } = useTranslation()
   const state = providerStates[activeProvider]
+  const compatible = activeProvider === 'compatible'
   const isOllama = activeProvider === 'ollama'
 
   type TestStatus = 'idle' | 'testing' | 'ok' | 'error'
@@ -52,12 +54,20 @@ export function ProviderSection({
   }>({ status: 'idle', error: '', testedKey: '' })
 
   // Derive display state: result is stale if the key/provider changed since last test
-  const currentKey = `${activeProvider}|${state.apiKey}|${state.baseUrl}`
+  const currentKey = `${activeProvider}|${state.apiKey}|${state.baseUrl}|${state.model}`
   const testStatus = testResult.testedKey === currentKey ? testResult.status : 'idle'
   const testError = testResult.testedKey === currentKey ? testResult.error : ''
 
   async function handleTest() {
     setTestResult({ status: 'testing', error: '', testedKey: currentKey })
+    if (compatible && (!state.model.trim() || !(await allowEndpoint(state.baseUrl)))) {
+      setTestResult({
+        status: 'error',
+        error: t('popup.testConnectionError'),
+        testedKey: currentKey,
+      })
+      return
+    }
     const msg: TestConnectionMessage = {
       type: 'TEST_CONNECTION',
       providerId: activeProvider,
@@ -81,7 +91,7 @@ export function ProviderSection({
     }
   }
 
-  const showTestBtn = isOllama || !!state.apiKey
+  const showTestBtn = compatible || isOllama || !!state.apiKey
 
   return (
     <div className="section">
@@ -101,7 +111,25 @@ export function ProviderSection({
         ))}
       </select>
 
-      {/* API key — cloud providers only */}
+      {compatible && (
+        <div className={styles.field}>
+          <label className="label" htmlFor="base-url">
+            {t('popup.baseUrl')}
+          </label>
+          <input
+            id="base-url"
+            type="url"
+            placeholder="http://localhost:8000/v1"
+            value={state.baseUrl}
+            onChange={(e) => onStateChange('compatible', { baseUrl: e.target.value, apiKey: '' })}
+          />
+          {errors.baseUrl && (
+            <p className={styles.errorMsg}>
+              {t(state.baseUrl.trim() ? 'popup.testConnectionError' : 'popup.baseUrlRequired')}
+            </p>
+          )}
+        </div>
+      )}
       {!isOllama && (
         <div className={styles.field}>
           <label className="label" htmlFor="api-key">
@@ -176,7 +204,16 @@ export function ProviderSection({
         <label className="label" htmlFor="model-select">
           {t('popup.model')}
         </label>
-        {isOllama ? (
+        {compatible ? (
+          <>
+            <input
+              id="model-select"
+              value={state.model}
+              onChange={(e) => onStateChange('compatible', { model: e.target.value })}
+            />
+            {errors.model && <p className={styles.errorMsg}>{t('popup.modelRequired')}</p>}
+          </>
+        ) : isOllama ? (
           ollamaModelsStatus === 'loading' ? (
             <p className={styles.statusMsg}>{t('popup.loadingModels')}</p>
           ) : ollamaModelsStatus === 'error' ? (
