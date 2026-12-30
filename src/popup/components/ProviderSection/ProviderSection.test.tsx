@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { ProviderSection } from './ProviderSection'
 import type { ProviderId } from '../../../shared/types'
 
-const PROVIDER_IDS: ProviderId[] = ['gemini', 'claude', 'openai', 'mistral', 'ollama']
+import { PROVIDER_IDS } from '../../../shared/models'
 
 const defaultProviderStates = Object.fromEntries(
   PROVIDER_IDS.map((id) => [
@@ -61,7 +61,20 @@ describe('ProviderSection — API key field', () => {
 })
 
 describe('ProviderSection — baseUrl field', () => {
-  it('shows baseUrl input only for Ollama', () => {
+  it('clears the compatible key when changing the root and allows a workspace model', () => {
+    const { onStateChange } = renderSection({ activeProvider: 'compatible' })
+    fireEvent.change(document.getElementById('base-url')!, {
+      target: { value: 'https://example.org/v1' },
+    })
+    expect(onStateChange).toHaveBeenCalledWith('compatible', {
+      baseUrl: 'https://example.org/v1',
+      apiKey: '',
+    })
+    fireEvent.change(document.getElementById('model-select')!, { target: { value: 'workspace/a' } })
+    expect(onStateChange).toHaveBeenCalledWith('compatible', { model: 'workspace/a' })
+  })
+
+  it('shows baseUrl input for Ollama', () => {
     renderSection({ activeProvider: 'ollama' })
     expect(screen.getByLabelText(/base url/i)).toBeInTheDocument()
   })

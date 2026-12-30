@@ -149,8 +149,18 @@ Choose any provider in the popup. Each one requires its own API key or local set
 | **ChatGPT (OpenAI)** | [platform.openai.com](https://platform.openai.com)     |                                                                             |
 | **Mistral**          | [console.mistral.ai](https://console.mistral.ai)       |                                                                             |
 | **Ollama**           | —                                                      | Run locally. Launch with `OLLAMA_ORIGINS=chrome-extension://* ollama serve` |
+| **OpenAI-compatible** | Your server, if required | Enter the API root and an exact model ID. |
 
-Each provider exposes a **model dropdown** in the popup. Pick the model, save once, and you're done. Use the **Test connection** button to verify your key before saving.
+Pick a model from the dropdown for a built-in provider. For **OpenAI-compatible**,
+enter the API root first. For example, a server with a nested prefix might use
+`http://localhost:8000/v1/openai` and a model ID such as `workspace/example`. Plume appends
+`/chat/completions`. The model needs to follow the grammar prompt's JSON format.
+
+Use HTTPS outside localhost. Only grant access to a host you trust with your
+text. Enter a key issued by that server or leave it blank for a keyless server.
+Changing the root clears the key. **Test** sends a short translation request and
+may incur a charge. Save to use the server, or select the previous provider to
+switch back.
 
 ---
 

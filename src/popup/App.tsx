@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useConfig } from './hooks/useConfig'
 import type { Config, ProviderId, UiLocale, UiTheme } from '../shared/types'
 import { EASE_OUT, SAVED_VISIBLE_DURATION_MS } from '../shared/constants'
+import { allowEndpoint } from '../shared/compatible'
 import { PROVIDER_IDS, PROVIDER_MODELS } from '../shared/models'
 import i18n, { RTL_LOCALES } from '../shared/i18n/i18n'
 import styles from './App.module.css'
@@ -47,7 +48,9 @@ function initialPerProviderState(config: Config): Record<ProviderId, PerProvider
   for (const id of PROVIDER_IDS) {
     const stored = config.providers.find((p) => p.id === id)
     const defaultModel =
-      id !== 'ollama' ? PROVIDER_MODELS[id as Exclude<ProviderId, 'ollama'>][0] : ''
+      id !== 'ollama' && id !== 'compatible'
+        ? PROVIDER_MODELS[id as Exclude<ProviderId, 'ollama'>][0]
+        : ''
     result[id] = {
       apiKey: stored?.apiKey ?? '',
       model: stored?.model || defaultModel,
@@ -173,24 +176,35 @@ function AppForm({ config, saveConfig }: AppFormProps) {
 
   async function handleSave() {
     const state = providerStates[activeProvider]
-    if (activeProvider !== 'ollama' && !state.apiKey.trim()) {
+    if (activeProvider !== 'ollama' && activeProvider !== 'compatible' && !state.apiKey.trim()) {
       setErrors({ apiKey: true })
       return
     }
-    if (activeProvider === 'ollama' && !state.baseUrl.trim()) {
+    if ((activeProvider === 'ollama' || activeProvider === 'compatible') && !state.baseUrl.trim()) {
       setErrors({ baseUrl: true })
       return
     }
-    if (activeProvider === 'ollama' && !state.model.trim()) {
+    if ((activeProvider === 'ollama' || activeProvider === 'compatible') && !state.model.trim()) {
       setErrors({ model: true })
+      return
+    }
+    if (activeProvider === 'compatible' && !(await allowEndpoint(state.baseUrl))) {
+      setErrors({ baseUrl: true })
       return
     }
     setErrors({})
 
     const providers = PROVIDER_IDS.map((id) => {
       const s = providerStates[id]
+      if (id === 'compatible' && activeProvider !== id) {
+        // Don't persist an unvalidated destination when saving another provider.
+        return config.providers.find((p) => p.id === id) ?? { id }
+      }
       if (id === 'ollama') return { id, baseUrl: s.baseUrl, model: s.model }
-      return { id, apiKey: s.apiKey.trim(), model: s.model }
+      const key = s.apiKey.trim()
+      if (id === 'compatible')
+        return { id, baseUrl: s.baseUrl.trim(), apiKey: key, model: s.model.trim() }
+      return { id, apiKey: key, model: s.model }
     })
 
     const newConfig: Config = {

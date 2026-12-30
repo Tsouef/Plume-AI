@@ -5,7 +5,8 @@ const BASE_URL = 'https://api.openai.com/v1/chat/completions'
 export class OpenAIProvider extends BaseProvider {
   constructor(
     private readonly apiKey: string,
-    private readonly model: string = 'gpt-4o-mini'
+    private readonly model: string = 'gpt-4o-mini',
+    private readonly endpoint: string = BASE_URL
   ) {
     super()
   }
@@ -16,16 +17,17 @@ export class OpenAIProvider extends BaseProvider {
     signal?: AbortSignal
   ): Promise<unknown> {
     const response = await fetchWithTimeout(
-      BASE_URL,
+      this.endpoint,
       {
         method: 'POST',
+        ...(this.endpoint !== BASE_URL ? { redirect: 'error' as const } : {}),
         headers: {
-          Authorization: `Bearer ${this.apiKey}`,
+          ...(this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {}),
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           model: this.model,
-          response_format: { type: 'json_object' },
+          ...(this.endpoint === BASE_URL ? { response_format: { type: 'json_object' } } : {}),
           temperature: 0,
           messages: [
             { role: 'system', content: system },
@@ -57,11 +59,12 @@ export class OpenAIProvider extends BaseProvider {
 
   protected async call(prompt: string): Promise<string> {
     const response = await fetchWithTimeout(
-      BASE_URL,
+      this.endpoint,
       {
         method: 'POST',
+        ...(this.endpoint !== BASE_URL ? { redirect: 'error' as const } : {}),
         headers: {
-          Authorization: `Bearer ${this.apiKey}`,
+          ...(this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {}),
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({

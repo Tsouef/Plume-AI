@@ -1,3 +1,4 @@
+import { chatEndpoint } from '../shared/compatible'
 import type { Config, ProviderId } from '../shared/types'
 import type { AIProvider } from './providers/types'
 import { GeminiProvider } from './providers/gemini'
@@ -13,6 +14,9 @@ export function createProvider(
   baseUrl?: string
 ): AIProvider {
   switch (providerId) {
+    case 'compatible':
+      if (!model?.trim() || !baseUrl) throw new Error('API root and model are required')
+      return new OpenAIProvider(apiKey?.trim() ?? '', model.trim(), chatEndpoint(baseUrl).href)
     case 'gemini':
       return new GeminiProvider(apiKey ?? '', model)
     case 'claude':
@@ -31,6 +35,13 @@ export function getActiveProvider(config: Config): AIProvider {
   if (!providerConfig) throw new Error('NO_PROVIDER_CONFIGURED')
 
   switch (config.activeProvider) {
+    case 'compatible':
+      return createProvider(
+        'compatible',
+        providerConfig.apiKey,
+        providerConfig.model,
+        providerConfig.baseUrl
+      )
     case 'gemini':
       if (!providerConfig.apiKey) throw new Error('NO_PROVIDER_CONFIGURED')
       return new GeminiProvider(providerConfig.apiKey, providerConfig.model || undefined)

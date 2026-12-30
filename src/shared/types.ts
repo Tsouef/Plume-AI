@@ -1,4 +1,4 @@
-export type ProviderId = 'gemini' | 'claude' | 'openai' | 'ollama' | 'mistral'
+export type ProviderId = 'gemini' | 'claude' | 'openai' | 'compatible' | 'ollama' | 'mistral'
 
 export type UiLocale =
   | 'en'
@@ -18,8 +18,8 @@ export type UiTheme = 'dark' | 'light'
 
 export interface ProviderConfig {
   id: ProviderId
-  apiKey?: string // absent for Ollama
-  baseUrl?: string // Ollama only — default: http://localhost:11434
+  apiKey?: string // optional for compatible servers and Ollama
+  baseUrl?: string // Ollama or an OpenAI-compatible API root
   model?: string // selected model; undefined = first in provider's list
 }
 
